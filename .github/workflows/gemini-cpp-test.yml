@@ -1,0 +1,38 @@
+name: Gemini C++ Test Agent
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  gemini-test:
+    # Chỉ chạy khi bình luận có chứa @gemini-cli và người gọi là chủ/thành viên repo
+    if: |
+      contains(github.event.comment.body, '@gemini-cli') &&
+      (github.event.comment.author_association == 'OWNER' ||
+       github.event.comment.author_association == 'MEMBER' ||
+       github.event.comment.author_association == 'COLLABORATOR')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cài đặt công cụ build & test C++
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ cmake libgtest-dev
+
+      - name: Chạy Gemini CLI Agent
+        uses: google-github-actions/run-gemini-cli@main
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          prompt: |
+            Bạn là kỹ sư kiểm thử C++. Hãy đọc yêu cầu từ bình luận sau và thực hiện trên codebase hiện tại:
+            "${{ github.event.comment.body }}"
+            Hãy viết unit test C++, biên dịch bằng g++ hoặc CMake, chạy test để xác nhận kết quả, và báo cáo chi tiết lại trong bình luận.
