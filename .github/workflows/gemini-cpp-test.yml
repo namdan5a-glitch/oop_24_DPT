@@ -39,6 +39,7 @@ jobs:
           GEMINI_CLI_TRUST_WORKSPACE: "true"
         with:
           gemini_api_key: ${{ secrets.GEMINIAPIKEY}}
+          gemini_model: "gemini-3.5-flash-lite" # Hoặc "gemini-2.5-flash-lite"
           prompt: |
             Bạn là kỹ sư kiểm thử C++. Hãy đọc yêu cầu từ bình luận sau và thực hiện trên codebase hiện tại:
             "${{ github.event.comment.body }}"
